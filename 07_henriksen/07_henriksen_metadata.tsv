@@ -1,0 +1,26 @@
+sample_title	tissue	organism	library_name	infection	physique
+lean-IAV_104	Trachea	Sus scrofa	LowerT104	IAV	lean
+obese-IAV_108	Trachea	Sus scrofa	LowerT108	IAV	obese
+obese-IAV_111	Trachea	Sus scrofa	LowerT111	IAV	obese
+obese-mock_113	Trachea	Sus scrofa	LowerT113	mock	obese
+lean-IAV_124	Trachea	Sus scrofa	LowerT124	IAV	lean
+obese-IAV_125	Trachea	Sus scrofa	LowerT125	IAV	obese
+lean-mock_127	Trachea	Sus scrofa	LowerT127	mock	lean
+obese-mock_130	Trachea	Sus scrofa	LowerT130	mock	obese
+obese-IAV_135	Trachea	Sus scrofa	LowerT135	IAV	obese
+lean-IAV_148	Trachea	Sus scrofa	LowerT148	IAV	lean
+obese-IAV_149	Trachea	Sus scrofa	LowerT149	IAV	obese
+lean-IAV_156	Trachea	Sus scrofa	LowerT156	IAV	lean
+obese-mock_157	Trachea	Sus scrofa	LowerT157	mock	obese
+lean-mock_432	Trachea	Sus scrofa	LowerT432	mock	lean
+obese-mock_435	Trachea	Sus scrofa	LowerT435	mock	obese
+obese-IAV_448	Trachea	Sus scrofa	LowerT448	IAV	obese
+lean-IAV_454	Trachea	Sus scrofa	LowerT454	IAV	lean
+lean-IAV_457	Trachea	Sus scrofa	LowerT457	IAV	lean
+obese-IAV_460	Trachea	Sus scrofa	LowerT460	IAV	obese
+lean-IAV_461	Trachea	Sus scrofa	LowerT461	IAV	lean
+lean-IAV_465	Trachea	Sus scrofa	LowerT465	IAV	lean
+obese-IAV_466	Trachea	Sus scrofa	LowerT466	IAV	obese
+lean-mock_474	Trachea	Sus scrofa	LowerT474	mock	lean
+obese-IAV_486	Trachea	Sus scrofa	LowerT486	IAV	obese
+lean-mock_487	Trachea	Sus scrofa	LowerT487	mock	lean
