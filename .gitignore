@@ -2,3 +2,6 @@ WIP/**/*
 !WIP/.gitkeep
 
 analysis/iteration_1/*_slides
+final/data
+final/figures
+final/results
