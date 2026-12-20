@@ -1,6 +1,6 @@
 show_titles <- TRUE
-fig_dir <- "figures_slides"
-res_dir <- "results_slides"
+fig_dir <- "analysis/iteration_1/figures_slides"
+res_dir <- "analysis/iteration_1/results_slides"
 suppressPackageStartupMessages({
     library(dplyr)
     library(tidyr)
@@ -18,8 +18,8 @@ output <- function(x, name) {
     write_csv(x, file.path(res_dir, paste0(name, ".csv")))
 }
 
-meta <- read_tsv("data/07_henriksen_metadata.tsv", show_col_types = FALSE)
-raw <- readxl::read_excel("data/07_henriksen_counts.xlsx")
+meta <- read_tsv("07_henriksen/07_henriksen_metadata.tsv", show_col_types = FALSE)
+raw <- readxl::read_excel("07_henriksen/07_henriksen_counts.xlsx")
 stopifnot(
     !anyNA(meta), !anyDuplicated(meta$library_name),
     !anyDuplicated(meta$sample_title), !anyDuplicated(raw[[1]]),
@@ -296,7 +296,7 @@ if (nrow(common)) {
   save_plot(empty_plot("Экспрессия отдельных генов",
     "Нет генов, прошедших пороги взаимодействия в обоих методах."), "04_genes")
 }
-bp <- read_tsv("data/go_bp.tsv.gz", show_col_types = FALSE) |>
+bp <- read_tsv("07_henriksen/go_bp.tsv.gz", show_col_types = FALSE) |>
     mutate(id = as.character(id)) |>
     filter(id %in% rownames(d))
 sets <- bp |>
@@ -405,7 +405,7 @@ print(camera(
     contrast = contrasts[, "interaction"], inter.gene.cor = NA
 ))
 
-pos <- read_tsv("data/positions.tsv", show_col_types = FALSE) |>
+pos <- read_tsv("07_henriksen/positions.tsv", show_col_types = FALSE) |>
     mutate(
         id = as.character(id), chr = factor(chr, c(1:18, "X", "Y")),
         mid = (start + end) / 2, bin = floor((mid - 1) / 5e6)
