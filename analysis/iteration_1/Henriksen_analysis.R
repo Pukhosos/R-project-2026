@@ -1,8 +1,3 @@
-# Henriksen | RNA-seq нижнего отдела трахеи
-# Запуск из папки проекта: source("analysis_slides.R", encoding = "UTF-8")
-# Входные файлы в 07_henriksen/ те же, что для analysis.R. Нужен также пакет scales.
-# Графики 16:9 сохраняются отдельно. Данные и сравнения соответствуют исходному скрипту.
-# Для слайдов с собственными заголовками укажите show_titles <- FALSE.
 show_titles <- TRUE
 fig_dir <- "analysis/iteration_1/figures_slides"
 res_dir <- "analysis/iteration_1/results_slides"
@@ -81,7 +76,6 @@ print(sapply(qc[c("total", "detected", "top_ten", "tmm")], range))
 print(round(variance[1:5], 2))
 print(as.data.frame(qc[c("animal", "group", "pc_one", "pc_two")]))
 
-# Общий стиль. Синий и оранжевый всегда обозначают телосложение.
 ink <- "#132D49"
 muted <- "#506782"
 accent <- "#743DB2"
@@ -247,7 +241,6 @@ common <- sensitivity |>
 focus <- filter(both, id %in% common$id)
 print(common |> select(symbol, effect, low, high, fdr, deseq_fc, deseq_fdr))
 print(cor(both$effect_lean, both$effect_obese, method = "spearman"))
-# Подписи для наиболее уверенных совпадений двух методов.
 gene_label <- function(symbol, id) ifelse(is.na(symbol) | symbol == "", id, symbol)
 marked <- common |> arrange(fdr, id) |> slice_head(n = 8) |>
   select(id) |> left_join(both, by = "id")
@@ -267,7 +260,6 @@ p_pair <- ggplot(both, aes(effect_lean, effect_obese)) +
        caption = "Каждая точка — ген. В каждой группе заражённых животных сравнивали со своим контролем.")
 save_plot(p_pair, "03_effects")
 
-# Для малых выборок показываем все наблюдения, без сглаживания плотности.
 points_plot <- function(frame) {
   ggplot(frame, aes(infection, value, colour = physique)) +
     geom_boxplot(width = .46, alpha = .12, aes(fill = physique),
@@ -286,7 +278,6 @@ points_plot <- function(frame) {
 if (nrow(common)) {
   ranked <- common |> arrange(fdr, id) |>
     mutate(tag = make.unique(gene_label(symbol, id)))
-  # До двух генов на слайд. Даже при единственном гене сохраняем размерность матрицы.
   samples <- as_tibble(log_cpm[ranked$id, , drop = FALSE], rownames = "id") |>
     pivot_longer(-id, names_to = "library_name") |>
     left_join(select(ranked, id, tag), by = "id") |> left_join(meta, by = "library_name")
@@ -378,6 +369,63 @@ if (nrow(go_chart)) {
     theme(panel.grid.major.y = element_blank())
 } else p_go <- empty_plot("Биологические процессы", "В результатах нет выбранных категорий GO.")
 save_plot(p_go, "05_go")
+ora <- ora |>
+    mutate(fold_enrichment = if_else(expected > 0, n / expected, NA_real_))
+
+ora_significant <- filter(ora, fdr < 0.05)
+ora_summary <- ora |>
+                  group_by(method, comparison) |>
+    summarise(annotated_genes = first(annotated), tested_processes = n(),
+              significant_processes = sum(fdr < 0.05), min_fdr = min(fdr), .groups = "drop")
+ora_virus <- filter(ora, go_id == "GO:0051607")
+output(ora, "ORA_all")
+output(ora_significant, "ORA_significant")
+output(ora_summary, "ORA_summary")
+output(ora_virus, "ORA_virus")
+print(ora_summary)
+print(ora_virus)
+
+if (any(ora$method == "deseq" & ora$go_id %in% names(terms_ru))) {
+  comparison_go <- ora |>
+    filter(method == "deseq", go_id %in% names(terms_ru)) |>
+    mutate(process = factor(terms_ru[go_id], levels = rev(unname(terms_ru))),
+           group = factor(comparison, levels = c("lean","obese"), labels = c("Без ожирения","С ожирением")))
+  p_ora <- ggplot(comparison_go, aes(y = process)) +
+    geom_segment(aes(x = expected, xend = n, yend = process), linewidth = 1.2, colour = "#A4B6CA") +
+    geom_point(aes(x = expected), shape = 21, size = 4, stroke = 1, fill = "white", colour = muted) +
+    geom_point(aes(x = n, colour = -log10(pmax(fdr, 1e-300))), size = 4.7) +
+    geom_text(aes(x = n, label = n), nudge_y = .29, size = 4.6, colour = ink) +
+    scale_colour_gradient(low = "#146BAC", high = "#BF2454", name = "−log₁₀(FDR)",
+                          guide = guide_colourbar(barwidth = grid::unit(6,"cm"))) +
+    scale_x_continuous(limits = c(0,NA), expand = expansion(mult = c(.06,.08))) +
+    facet_wrap(vars(group), nrow = 1) +
+    labs(title = "Обогащение процессов GO при гриппе A",
+         subtitle = "DESeq2. Пустой круг — ожидаемое число генов, цветная точка — наблюдаемое.",
+         x = "Число генов", y = NULL,
+         caption = "Шесть выбранных категорий GO BP. Поправка Бенджамини — Хохберга внутри каждого сравнения.") +
+    theme(panel.grid.major.y = element_blank())
+} else p_ora <- empty_plot("Обогащение GO", "Нет выбранных категорий.")
+save_plot(p_ora, "05_ORA")
+
+go_top <- ora_significant |>
+  filter(method == "deseq", comparison == "obese") |>
+  slice_min(fdr, n = 15, with_ties = FALSE) |>
+  mutate(process = reorder(str_wrap(term, width = 46), fold_enrichment))
+if (nrow(go_top)) {
+  p_dotplot <- ggplot(go_top, aes(fold_enrichment, process)) +
+    geom_segment(aes(x = 0, xend = fold_enrichment, yend = process), colour = "#BECEDB", linewidth = .8) +
+    geom_point(aes(size = n, colour = -log10(pmax(fdr, 1e-300)))) +
+    scale_colour_gradient(low = "#146BAC", high = "#BF2454", name = "−log₁₀(FDR)", labels = dec) +
+    scale_size_continuous(range = c(3,8), name = "Число генов") +
+    scale_x_continuous(expand = expansion(mult = c(0,.08)), labels = dec) +
+    labs(title = "Обогащённые процессы в группе с ожирением",
+         subtitle = sprintf("DESeq2  /  GO Biological Process  /  Категорий на графике — %d. Порог FDR < 0,05.", nrow(go_top)),
+         x = "Кратность обогащения", y = NULL) +
+    theme(legend.position = "right", axis.text.y = element_text(size = 11),
+          panel.grid.major.y = element_blank())
+} else p_dotplot <- empty_plot("Обогащение GO", "Нет категорий с FDR < 0,05.")
+save_plot(p_dotplot, "05_ORA_dotplot")
+
 
 ids <- bp |> filter(go_id == "GO:0051607") |> pull(id)
 m <- log_cpm[ids, ]
@@ -460,7 +508,6 @@ map_data <- scan_results |>
         x = offset + bin, parity = as.factor(as.integer(chr) %% 2),
         category = factor(comparison, levels = names(labels), labels = labels)
     )
-# Лекция 10. У двух дорожек одни и те же координаты и шкала.
 map_data <- map_data |> mutate(strength = -log10(pmax(p, 1e-300)))
 if (nrow(map_data)) {
   p_map <- ggplot(map_data, aes(x, strength)) +
@@ -480,7 +527,6 @@ if (nrow(map_data)) {
 } else p_map <- empty_plot("Хромосомы", "Нет отобранных генов DESeq2 с координатами.")
 save_plot(p_map, "07_genome")
 
-# Лекция 12. Тепловая карта генов с наибольшей дисперсией по всем образцам.
 disp <- apply(log_cpm, 1, sd)
 chosen_ids <- head(names(sort(disp[is.finite(disp) & disp > 0], decreasing = TRUE)), 12)
 if (length(chosen_ids)) {
@@ -510,7 +556,6 @@ if (length(chosen_ids)) {
   save_plot(p_heat, "08_heatmap")
 }
 
-# Размеры непересекающихся частей списков. Сравнение двух методов.
 parts <- function(x, y, method) {
   tibble(method = method, set = c("Только без ожирения", "В обеих группах", "Только с ожирением"),
          count = c(sum(x & !y), sum(x & y), sum(!x & y)))
